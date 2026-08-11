@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="See how Fourier decomposition turns sound into rotating vectors, then cancel one frequency with an opposite wave."
+    />
+    <meta name="theme-color" content="#071118" />
+    <title>Fourier · ANC Visualizer</title>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div id="app">
+      <header class="site-header">
+        <div class="title-group">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <p class="eyebrow">Interactive signal lab</p>
+            <h1>Fourier meets <span>noise cancellation.</span></h1>
+            <p class="lede">
+              A sound can be rebuilt from simple rotating waves. Match one with
+              its exact opposite and watch that frequency disappear.
+            </p>
+          </div>
+        </div>
+
+        <ol class="idea-flow" aria-label="How active noise cancellation works">
+          <li><span>01</span>Split the sound</li>
+          <li aria-hidden="true" class="flow-arrow">→</li>
+          <li><span>02</span>Choose a tone</li>
+          <li aria-hidden="true" class="flow-arrow">→</li>
+          <li><span>03</span>Add its opposite</li>
+        </ol>
+      </header>
+
+      <main class="lab-grid">
+        <section class="panel hero-panel" aria-labelledby="epicycle-title">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Complex plane · live reconstruction</p>
+              <h2 id="epicycle-title">The circles behind the sound</h2>
+            </div>
+            <span class="live-badge"><span aria-hidden="true"></span>Live</span>
+          </div>
+
+          <div id="canvas-wrapper" class="canvas-shell hero-canvas-shell">
+            <canvas
+              id="epicycleCanvas"
+              aria-label="Animated Fourier epicycles and reconstructed waveforms"
+              role="img"
+            ></canvas>
+            <div class="canvas-hint" aria-hidden="true">
+              <span>Vector sum</span>
+              <span>One full period</span>
+            </div>
+          </div>
+
+          <fieldset class="trace-toggles">
+            <legend>Visible layers</legend>
+            <label class="trace-toggle original-toggle">
+              <input id="showOriginal" type="checkbox" checked />
+              <span class="checkmark" aria-hidden="true"></span>
+              <span class="legend-dot original"></span>
+              Original
+            </label>
+            <label class="trace-toggle cancel-toggle">
+              <input id="showCancel" type="checkbox" checked />
+              <span class="checkmark" aria-hidden="true"></span>
+              <span class="legend-dot cancel"></span>
+              Anti-wave
+            </label>
+            <label class="trace-toggle residual-toggle">
+              <input id="showResidual" type="checkbox" checked />
+              <span class="checkmark" aria-hidden="true"></span>
+              <span class="legend-dot residual"></span>
+              What remains
+            </label>
+          </fieldset>
+
+          <div id="formula-box" class="formula-box" aria-label="DFT formula for the selected bin">
+            <p class="formula-loading">Reading the selected frequency…</p>
+          </div>
+        </section>
+
+        <aside class="control-column" aria-label="Spectrum and cancellation controls">
+          <section class="panel spectrum-panel" aria-labelledby="spectrum-title">
+            <div class="panel-heading compact">
+              <div>
+                <p class="panel-kicker">Frequency domain</p>
+                <h2 id="spectrum-title">Pick a frequency</h2>
+              </div>
+              <span class="click-badge">Click a bar</span>
+            </div>
+            <div id="spectrum-wrapper" class="canvas-shell spectrum-canvas-shell">
+              <canvas
+                id="spectrumCanvas"
+                tabindex="0"
+                role="application"
+                aria-label="Frequency spectrum. Use the left and right arrow keys to select a bin."
+              ></canvas>
+            </div>
+            <p class="spectrum-note">
+              Taller bars carry more of the sound. The coral overlay is the
+              anti-wave you are adding.
+            </p>
+          </section>
+
+          <section id="controls" class="panel controls-panel" aria-labelledby="controls-title">
+            <div class="panel-heading compact controls-heading">
+              <div>
+                <p class="panel-kicker">Experiment</p>
+                <h2 id="controls-title">Build the opposite wave</h2>
+              </div>
+              <button id="resetBtn" class="text-button" type="button">Clear</button>
+            </div>
+
+            <label class="field-label" for="waveType">Input signal</label>
+            <div class="select-wrap">
+              <select id="waveType">
+                <option value="sine">Pure sine</option>
+                <option value="square">Square wave</option>
+                <option value="sawtooth">Sawtooth</option>
+                <option value="composite" selected>Composite · 3 tones</option>
+              </select>
+              <span aria-hidden="true">⌄</span>
+            </div>
+
+            <div id="frequency-info" class="frequency-info">
+              <div>
+                <span>Selected bin</span>
+                <strong>k = <span id="selectedFreq">—</span></strong>
+              </div>
+              <div>
+                <span>Signal amplitude</span>
+                <strong id="origAmp">—</strong>
+              </div>
+              <div>
+                <span>Signal phase</span>
+                <strong><span id="origPhase">—</span>°</strong>
+              </div>
+            </div>
+
+            <div id="anc-sliders" class="slider-group">
+              <div class="slider-field">
+                <div class="slider-label-row">
+                  <label for="cancelAmp">Anti-wave amplitude</label>
+                  <output id="cancelAmpVal" for="cancelAmp">0.000</output>
+                </div>
+                <input
+                  type="range"
+                  id="cancelAmp"
+                  min="0"
+                  max="2"
+                  step="0.001"
+                  value="0"
+                />
+                <div class="range-labels" aria-hidden="true"><span>0</span><span>2</span></div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-label-row">
+                  <label for="cancelPhase">Anti-wave phase</label>
+                  <output id="cancelPhaseVal" for="cancelPhase">0°</output>
+                </div>
+                <input
+                  type="range"
+                  id="cancelPhase"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value="0"
+                />
+                <div class="range-labels" aria-hidden="true">
+                  <span>−180°</span><span>0°</span><span>180°</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="autoMatchBtn" class="primary-button" type="button">
+              <span class="target-icon" aria-hidden="true"></span>
+              Auto-match the opposite wave
+            </button>
+
+            <p id="zeroBinMessage" class="zero-message" hidden>
+              This bin has almost no signal to cancel. Choose a taller bar.
+            </p>
+            <div id="cancellationStatus" class="cancellation-status" aria-live="polite">
+              <span class="status-orbit" aria-hidden="true"></span>
+              <p><strong>No anti-wave yet.</strong> Pick a peak, then auto-match it.</p>
+            </div>
+          </section>
+
+          <section class="insight-card" aria-labelledby="insight-title">
+            <div class="insight-icon" aria-hidden="true">≈</div>
+            <div>
+              <h2 id="insight-title">What should I notice?</h2>
+              <p>
+                Perfect cancellation needs the <em>same amplitude</em> and a
+                phase shift of exactly <em>180°</em>. Miss either one and some
+                sound remains in green.
+              </p>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer>
+        <p>One period · normalized frequency · eight visible frequency bins</p>
+        <p>Built to make the math audible—even with the sound off.</p>
+      </footer>
+    </div>
+
+    <noscript>This visualizer needs JavaScript enabled.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

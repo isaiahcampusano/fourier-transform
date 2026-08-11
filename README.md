@@ -1,6 +1,34 @@
 # fourier-transform
 what do noise cancelling headphones have to do with sine waves?
 
+## Interactive visualizer
+
+The handoff below is now implemented as a Vite + vanilla JavaScript app. It
+turns each built-in signal into a one-sided Fourier spectrum, animates the
+corresponding phasors, and lets you cancel one selected frequency manually or
+with an exact 180-degree phase match.
+
+```bash
+npm install
+npm run dev
+```
+
+Useful review commands:
+
+```bash
+npm test
+npm run build
+```
+
+The implementation deliberately keeps the normalized complex DFT coefficient
+`X[k]` separate from the real signal's one-sided amplitude. Positive-frequency
+amplitudes are doubled (except DC and Nyquist), so a unit sine is displayed as
+amplitude `1.0` and an equal opposite wave cancels it completely.
+
+---
+
+## Original implementation handoff
+
 Perfect. Based on your answers, I’ve built a **rigorous, production‑ready handoff document** for Codex.  
 
 Your choices lock in a **Vite + vanilla JS (modular)** app with:
