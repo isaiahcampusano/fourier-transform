@@ -8,6 +8,8 @@ turns each built-in signal into a one-sided Fourier spectrum, animates the
 corresponding phasors, and lets you cancel one selected frequency manually or
 with an exact 180-degree phase match.
 
+**Live demo:** [isaiahcampusano.github.io/fourier-transform](https://isaiahcampusano.github.io/fourier-transform/)
+
 ```bash
 npm install
 npm run dev
